@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RODOLF — PC & Laptop Game Benchmark Lab</title>
+<meta name="claude:search" content="RODOLF is a multi-page benchmark lab for PC and laptop games. Browse and filter benchmark runs, compare two hardware results side by side, check which systems hit a target refresh rate, and submit your own run. Styled as an editorial lab notebook, similar to a hardware review site.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* ===== styles.css : design tokens ===== */
+:root{
+  --bg:#f3f0e8;--surface:#faf8f3;--surface-elevated:#ffffff;--ink:#16140f;--muted:#5f5b50;
+  --border:#cfc9b8;--accent:#b8381a;--accent-secondary:#1f4d3a;--on-accent:#ffffff;
+  --f-display:"Newsreader",Georgia,"Times New Roman",serif;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12110e;--surface:#1a1915;--surface-elevated:#23211c;--ink:#f1ede2;--muted:#a49f90;
+  --border:#3a372f;--accent:#ee7a57;--accent-secondary:#74c29c;--on-accent:#12110e}}
+:root[data-theme="dark"]{--bg:#12110e;--surface:#1a1915;--surface-elevated:#23211c;--ink:#f1ede2;--muted:#a49f90;
+  --border:#3a372f;--accent:#ee7a57;--accent-secondary:#74c29c;--on-accent:#12110e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-ui)}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(2.4rem,6vw,4.4rem)}h2{font-size:1.9rem}h3{font-size:1.2rem}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--accent)}
+.num,td.n,.metric b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--ink);color:var(--bg);padding:8px;z-index:50}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--border)}
+.bar{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px}
+.brand{font:600 1.35rem var(--f-display);letter-spacing:.14em;text-decoration:none;color:var(--ink)}
+.brand span{color:var(--accent)}
+nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+nav a{display:block;padding:6px 12px;color:var(--ink);text-decoration:none;border:1px solid transparent}
+nav a:hover{border-color:var(--border)}nav a[aria-current="page"]{border-color:var(--ink);background:var(--surface)}
+.spacer{flex:1}
+button,.btn{font:500 14px var(--f-ui);padding:8px 14px;border:1px solid var(--ink);background:var(--surface-elevated);color:var(--ink);cursor:pointer;transition:background .15s,color .15s}
+button:hover{background:var(--ink);color:var(--bg)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.primary:hover{filter:brightness(.92);background:var(--accent);color:var(--on-accent)}
+.menu-btn{display:none}
+main{max-width:1120px;margin:0 auto;padding:32px 20px 64px;outline:none}
+.kicker{font:500 12px var(--f-mono);text-transform:uppercase;letter-spacing:.12em;color:var(--accent-secondary);margin-bottom:12px}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;border-bottom:1px solid var(--ink);padding-bottom:32px;margin-bottom:32px}
+.hero p.lead{font:400 1.25rem/1.5 var(--f-display);color:var(--muted)}
+.grid{display:grid;gap:0;border:1px solid var(--border)}
+.metrics{grid-template-columns:repeat(2,1fr);background:var(--surface)}
+.metric{padding:16px;border:1px solid var(--border);margin:-1px 0 0 -1px}
+.metric b{display:block;font-size:2rem;font-weight:500}.metric small{color:var(--muted)}
+.cards{grid-template-columns:repeat(4,1fr);margin-top:12px}
+.card{padding:18px;border:1px solid var(--border);margin:-1px 0 0 -1px;background:var(--surface);text-decoration:none;color:var(--ink);display:block;transition:background .15s}
+.card:hover{background:var(--surface-elevated)}.card h3{margin-bottom:.3em}.card p{color:var(--muted);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0;padding:14px;background:var(--surface);border:1px solid var(--border)}
+label{display:grid;gap:4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+input,select{font:15px var(--f-ui);padding:8px 10px;border:1px solid var(--ink);background:var(--surface-elevated);color:var(--ink);min-width:0}
+.scroll{overflow-x:auto;border:1px solid var(--border)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+th{background:var(--surface);font:500 12px var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px}th button:focus-visible{outline:2px solid var(--accent)}
+td.n,th.n{text-align:right}
+tr.new td{background:color-mix(in srgb,var(--accent-secondary) 14%,transparent)}
+.link{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.link:focus-visible{outline:2px solid var(--accent)}
+.tier{display:inline-block;min-width:26px;text-align:center;border:1px solid var(--ink);font:500 13px var(--f-mono);padding:1px 6px}
+.tier.S,.tier.A{background:var(--accent-secondary);color:var(--bg);border-color:var(--accent-secondary)}
+.tier.D{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.empty{padding:40px;text-align:center;border:1px dashed var(--border);background:var(--surface)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pos{color:var(--accent-secondary);font-weight:600}.neg{color:var(--accent);font-weight:600}
+.bar-t{height:8px;background:var(--border);margin-top:4px}.bar-t i{display:block;height:100%;background:var(--accent-secondary)}
+.note{border-left:3px solid var(--accent);padding:8px 14px;background:var(--surface);margin:16px 0}
+.err{color:var(--accent);font-size:13px;min-height:1em;text-transform:none;letter-spacing:0;font-weight:500}
+form.f{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px}
+form.f .full{grid-column:1/-1}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface-elevated);border-left:1px solid var(--ink);padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));overflow:auto;z-index:40;transform:translateX(0);transition:transform .2s}
+#drawer[hidden]{display:block;transform:translateX(100%);visibility:hidden}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}dt{color:var(--muted)}dd{margin:0;font-family:var(--f-mono);text-align:right}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;z-index:60}
+footer{border-top:1px solid var(--border);padding:20px;text-align:center;color:var(--muted);font-size:13px}
+@media (max-width:860px){
+  .hero,.two{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}
+  .menu-btn{display:block}
+  nav{position:absolute;top:100%;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--border);display:none}
+  nav.open{display:block}nav ul{flex-direction:column;padding:8px 20px}
+  form.f{grid-template-columns:1fr}
+}
+@media (max-width:520px){.cards{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#home" aria-label="RODOLF home">ROD<span>O</span>LF</a>
+    <nav id="nav" aria-label="Primary">
+      <ul>
+        <li><a href="#home" data-r="home">Overview</a></li>
+        <li><a href="#catalog" data-r="catalog">Catalog</a></li>
+        <li><a href="#compare" data-r="compare">Comparator</a></li>
+        <li><a href="#submit" data-r="submit">Submit</a></li>
+        <li><a href="#method" data-r="method">Methodology</a></li>
+      </ul>
+    </nav>
+    <span class="spacer"></span>
+    <button id="theme" type="button" aria-label="Toggle colour theme">Theme</button>
+    <button id="menu" class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dt" hidden></aside>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<footer>RODOLF Benchmark Lab · Seed data is illustrative · Runs you submit stay in this browser</footer>
+
+<script>
+/* ===== data.js : seed data (illustrative placeholder values) ===== */
+const SEED=[
+ {id:1,game:"Cyberpunk 2077",hw:"RTX 4070 Super",type:"Desktop",res:"1440p",preset:"High",avg:96,low:74,w:210,src:"Lab"},
+ {id:2,game:"Cyberpunk 2077",hw:"RTX 4060 Laptop",type:"Laptop",res:"1080p",preset:"High",avg:71,low:55,w:105,src:"Lab"},
+ {id:3,game:"Cyberpunk 2077",hw:"RX 7800 XT",type:"Desktop",res:"1440p",preset:"High",avg:92,low:70,w:250,src:"Lab"},
+ {id:4,game:"Hogwarts Legacy",hw:"RTX 4070 Super",type:"Desktop",res:"1440p",preset:"Ultra",avg:88,low:63,w:205,src:"Lab"},
+ {id:5,game:"Hogwarts Legacy",hw:"RX 6600",type:"Desktop",res:"1080p",preset:"High",avg:64,low:46,w:125,src:"Lab"},
+ {id:6,game:"Hogwarts Legacy",hw:"RTX 4050 Laptop",type:"Laptop",res:"1080p",preset:"Medium",avg:68,low:49,w:85,src:"Lab"},
+ {id:7,game:"Counter-Strike 2",hw:"RTX 4060 Laptop",type:"Laptop",res:"1080p",preset:"High",avg:248,low:151,w:100,src:"Lab"},
+ {id:8,game:"Counter-Strike 2",hw:"RX 6600",type:"Desktop",res:"1080p",preset:"High",avg:231,low:140,w:118,src:"Lab"},
+ {id:9,game:"Counter-Strike 2",hw:"RTX 4090",type:"Desktop",res:"4K",preset:"High",avg:318,low:210,w:380,src:"Lab"},
+ {id:10,game:"Baldur’s Gate 3",hw:"RTX 4090",type:"Desktop",res:"4K",preset:"Ultra",avg:121,low:92,w:360,src:"Lab"},
+ {id:11,game:"Baldur’s Gate 3",hw:"RTX 4070 Super",type:"Desktop",res:"4K",preset:"High",avg:62,low:48,w:200,src:"Lab"},
+ {id:12,game:"Baldur’s Gate 3",hw:"Radeon 780M iGPU",type:"Laptop",res:"1080p",preset:"Low",avg:38,low:27,w:28,src:"Lab"},
+ {id:13,game:"Forza Horizon 5",hw:"RX 7800 XT",type:"Desktop",res:"1440p",preset:"Ultra",avg:128,low:101,w:245,src:"Lab"},
+ {id:14,game:"Forza Horizon 5",hw:"RTX 4050 Laptop",type:"Laptop",res:"1080p",preset:"High",avg:94,low:72,w:80,src:"Lab"}
+];
+
+/* ===== store.js : local persistence. Replace load/save with fetch() calls to a real API/DB for multi-user sync. ===== */
+const Store={
+  KEY:"rodolf.entries.v1",
+  load(){try{const r=localStorage.getItem(this.KEY);if(r){const a=JSON.parse(r);if(Array.isArray(a))return a}}catch(e){}return SEED.map(x=>({...x}))},
+  save(list){try{localStorage.setItem(this.KEY,JSON.stringify(list));/* API HOOK: POST new entry to /api/runs here */}catch(e){}},
+  reset(){try{localStorage.removeItem(this.KEY)}catch(e){}}
+};
+let ENTRIES=Store.load();
+
+/* ===== calc.js : scoring ===== */
+const RES_MULT={"1080p":1,"1440p":1.25,"4K":1.7};
+const Calc={
+  score(e){return Math.min(100,Math.round((0.6*e.avg+0.4*e.low)*(RES_MULT[e.res]||1)/1.2))},
+  tier(s){return s>=90?"S":s>=75?"A":s>=55?"B":s>=35?"C":"D"},
+  eff(e){return e.avg/e.w},
+  smooth(e){return e.low/e.avg},
+  enrich(e){const s=this.score(e);return {...e,score:s,tier:this.tier(s),eff:this.eff(e),smooth:this.smooth(e)}}
+};
+const all=()=>ENTRIES.map(e=>Calc.enrich(e));
+
+/* ===== ui.js : helpers ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uniq=k=>[...new Set(ENTRIES.map(e=>e[k]))].sort();
+const opts=(arr,sel)=>arr.map(v=>`<option value="${esc(v)}"${v===sel?" selected":""}>${esc(v)}</option>`).join("");
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):0};
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)}
+
+/* ===== drawer ===== */
+let lastFocus=null;
+function openDrawer(id){
+  const e=all().find(x=>x.id===id);if(!e)return;
+  lastFocus=document.activeElement;
+  const d=$("#drawer");
+  d.innerHTML=`<button type="button" id="dclose" style="float:right">Close</button>
+  <div class="kicker">${esc(e.type)} · ${esc(e.res)} · ${esc(e.preset)}</div>
+  <h2 id="dt">${esc(e.hw)}</h2><p>${esc(e.game)}</p>
+  <p><span class="tier ${e.tier}">${e.tier}</span> <span class="num">Score ${e.score}/100</span></p>
+  <dl><dt>Average FPS</dt><dd>${e.avg}</dd><dt>1% low FPS</dt><dd>${e.low}</dd>
+  <dt>Smoothness (low ÷ avg)</dt><dd>${(e.smooth*100).toFixed(0)}%</dd>
+  <dt>Power draw</dt><dd>${e.w} W</dd><dt>Efficiency</dt><dd>${e.eff.toFixed(2)} FPS/W</dd>
+  <dt>Source</dt><dd>${esc(e.src)}</dd></dl>
+  <div class="note">${e.smooth<.65?"Large gap between average and 1% lows: expect visible stutter.":e.smooth>.8?"Tight frame-time spread: delivery is consistent.":"Moderate frame-time spread."}</div>
+  <button type="button" class="primary" id="dcmp">Compare this run</button>`;
+  d.hidden=false;
+  $("#dclose").focus();$("#dclose").onclick=closeDrawer;
+  $("#dcmp").onclick=()=>{CMP.a=id;closeDrawer();location.hash="compare"};
+}
+function closeDrawer(){const d=$("#drawer");d.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if(!$("#drawer").hidden)closeDrawer();
+  $("#nav").classList.remove("open");$("#menu").setAttribute("aria-expanded","false");
+});
+
+/* ===== views ===== */
+const V={};
+
+V.home=()=>{
+  const a=all(),top=[...a].sort((x,y)=>y.score-x.score)[0],eff=[...a].sort((x,y)=>y.eff-x.eff)[0];
+  const tiers=["S","A","B","C","D"].map(t=>[t,a.filter(x=>x.tier===t).length]);
+  return `<section class="hero"><div>
+    <div class="kicker">Benchmark Lab · Notebook ${new Date().getFullYear()}</div>
+    <h1>Frames, measured. Claims, checked.</h1>
+    <p class="lead">RODOLF logs average FPS, 1% lows and power draw for PCs and laptops, then folds them into one transparent score. No sponsored charts, no hidden weighting.</p>
+    <a class="btn primary" href="#catalog" style="text-decoration:none;display:inline-block">Explore the catalog</a>
+  </div>
+  <div class="grid metrics" aria-label="Live lab metrics">
+    <div class="metric"><small>Runs logged</small><b>${a.length}</b></div>
+    <div class="metric"><small>Median avg FPS</small><b>${Math.round(median(a.map(x=>x.avg)))}</b></div>
+    <div class="metric"><small>Top score</small><b>${top.score}</b><small>${esc(top.hw)} · ${esc(top.game)}</small></div>
+    <div class="metric"><small>Best FPS per watt</small><b>${eff.eff.toFixed(2)}</b><small>${esc(eff.hw)} · ${esc(eff.game)}</small></div>
+  </div></section>
+  <h2>Tier distribution</h2>
+  <div class="two" style="margin-bottom:32px">${tiers.map(([t,n])=>`<div><span class="tier ${t}">${t}</span> <span class="num">${n} runs</span><div class="bar-t"><i style="width:${a.length?n/a.length*100:0}%"></i></div></div>`).join("")}</div>
+  <h2>Modules</h2>
+  <div class="grid cards">
+    <a class="card" href="#catalog"><h3>Catalog</h3><p>Search, filter and sort every run. Open any row for a full readout.</p></a>
+    <a class="card" href="#compare"><h3>Comparator</h3><p>Two runs side by side with deltas, plus a refresh-rate target checker.</p></a>
+    <a class="card" href="#submit"><h3>Submit</h3><p>Add your own result. It appears in the catalog immediately.</p></a>
+    <a class="card" href="#method"><h3>Methodology</h3><p>How scores and tiers are computed, and where they fall short.</p></a>
+  </div>`;
+};
+
+/* catalog */
+const CAT={q:"",game:"",res:"",type:"",sort:"score",dir:-1,newId:null};
+const COLS=[["hw","Hardware"],["game","Game"],["res","Res"],["avg","Avg FPS","n"],["low","1% low","n"],["w","Watts","n"],["eff","FPS/W","n"],["score","Score","n"],["tier","Tier"]];
+function catRows(){
+  let a=all();const q=CAT.q.trim().toLowerCase();
+  a=a.filter(e=>(!q||(e.hw+" "+e.game).toLowerCase().includes(q))&&(!CAT.game||e.game===CAT.game)&&(!CAT.res||e.res===CAT.res)&&(!CAT.type||e.type===CAT.type));
+  a.sort((x,y)=>{const A=x[CAT.sort],B=y[CAT.sort];return (typeof A==="string"?A.localeCompare(B):A-B)*CAT.dir});
+  return a;
+}
+function catResults(){
+  const a=catRows();
+  if(!a.length)return `<div class="empty"><h3>No runs match</h3><p>Nothing fits these filters. Loosen the search or clear everything.</p><button type="button" id="clr">Reset filters</button></div>`;
+  return `<p class="num" aria-live="polite">${a.length} of ${ENTRIES.length} runs</p><div class="scroll"><table><caption class="skip">Benchmark runs</caption><thead><tr>${COLS.map(([k,l,c])=>`<th scope="col" class="${c||""}" aria-sort="${CAT.sort===k?(CAT.dir>0?"ascending":"descending"):"none"}"><button type="button" data-s="${k}">${l}${CAT.sort===k?(CAT.dir>0?" ▲":" ▼"):""}</button></th>`).join("")}</tr></thead><tbody>${a.map(e=>`<tr class="${e.id===CAT.newId?"new":""}"><td><button type="button" class="link" data-o="${e.id}" aria-label="Inspect ${esc(e.hw)} in ${esc(e.game)}">${esc(e.hw)}</button></td><td>${esc(e.game)}</td><td>${esc(e.res)}</td><td class="n">${e.avg}</td><td class="n">${e.low}</td><td class="n">${e.w}</td><td class="n">${e.eff.toFixed(2)}</td><td class="n">${e.score}</td><td><span class="tier ${e.tier}">${e.tier}</span></td></tr>`).join("")}</tbody></table></div>`;
+}
+V.catalog=()=>`<div class="kicker">Explorer</div><h1 style="font-size:2.6rem">Catalog</h1>
+  <form class="tools" role="search" aria-label="Filter catalog" onsubmit="return false">
+    <label>Search<input id="q" type="search" value="${esc(CAT.q)}" placeholder="GPU or game"></label>
+    <label>Game<select id="fg"><option value="">All</option>${opts(uniq("game"),CAT.game)}</select></label>
+    <label>Resolution<select id="fr"><option value="">All</option>${opts(["1080p","1440p","4K"],CAT.res)}</select></label>
+    <label>Type<select id="ft"><option value="">All</option>${opts(["Desktop","Laptop"],CAT.type)}</select></label>
+    <button type="button" id="rst">Reset</button>
+  </form><div id="res">${catResults()}</div>`;
+function bindCatalog(){
+  const upd=()=>{$("#res").innerHTML=catResults();bindRes()};
+  const reset=()=>{Object.assign(CAT,{q:"",game:"",res:"",type:""});render()};
+  $("#q").oninput=e=>{CAT.q=e.target.value;upd()};
+  $("#fg").onchange=e=>{CAT.game=e.target.value;upd()};
+  $("#fr").onchange=e=>{CAT.res=e.target.value;upd()};
+  $("#ft").onchange=e=>{CAT.type=e.target.value;upd()};
+  $("#rst").onclick=reset;
+  function bindRes(){
+    const c=$("#clr");if(c)c.onclick=reset;
+    document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(CAT.sort===k)CAT.dir*=-1;else{CAT.sort=k;CAT.dir=(k==="hw"||k==="game"||k==="res"||k==="tier")?1:-1}upd();const nb=$(`[data-s="${k}"]`);if(nb)nb.focus()});
+    document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>openDrawer(+b.dataset.o));
+  }
+  bindRes();
+}
+
+/* comparator */
+const CMP={a:null,b:null,hz:144};
+const label=e=>`${e.hw} — ${e.game} (${e.res})`;
+V.compare=()=>{
+  const a=all();if(!a.length)return `<div class="empty"><h2>No data</h2><p>Submit a run first.</p></div>`;
+  if(!a.find(x=>x.id===CMP.a))CMP.a=a[0].id;
+  if(!a.find(x=>x.id===CMP.b)||CMP.b===CMP.a)CMP.b=(a.find(x=>x.id!==CMP.a)||a[0]).id;
+  const o=sel=>a.map(e=>`<option value="${e.id}"${e.id===sel?" selected":""}>${esc(label(e))}</option>`).join("");
+  return `<div class="kicker">Comparator</div><h1 style="font-size:2.6rem">Side by side</h1>
+  <div class="tools"><label>Run A<select id="ca">${o(CMP.a)}</select></label><label>Run B<select id="cb">${o(CMP.b)}</select></label></div>
+  <div id="cmpout" aria-live="polite"></div>
+  <h2 style="margin-top:40px">Refresh-rate target</h2>
+  <p>Which runs deliver a stable experience at your display’s refresh rate? A run qualifies when its 1% low reaches 80% of the target.</p>
+  <div class="tools"><label>Target refresh<select id="hz">${opts(["60","120","144","240"].map(String),String(CMP.hz))}</select></label></div>
+  <div id="tgt" aria-live="polite"></div>`;
+};
+function cmpOut(){
+  const a=all(),A=a.find(x=>x.id===CMP.a),B=a.find(x=>x.id===CMP.b);
+  const row=(l,k,fmt,hi=true)=>{const d=A[k]-B[k],good=hi?d>0:d<0;const pct=B[k]?d/B[k]*100:0;
+    return `<tr><th scope="row">${l}</th><td class="n">${fmt(A[k])}</td><td class="n">${fmt(B[k])}</td><td class="n ${d===0?"":good?"pos":"neg"}">${d===0?"—":(d>0?"+":"")+fmt(d)+" ("+(pct>0?"+":"")+pct.toFixed(0)+"%)"}</td></tr>`};
+  const i=x=>Math.round(x),f=x=>x.toFixed(2);
+  const win=A.score===B.score?null:(A.score>B.score?A:B),lose=win===A?B:A;
+  let rec=win?`<strong>${esc(win.hw)}</strong> (${esc(win.game)}, ${esc(win.res)}) leads on score by ${Math.abs(A.score-B.score)} points.`:"Both runs score identically.";
+  if(win&&win.w>lose.w*1.3)rec+=` It draws ${Math.round((win.w/lose.w-1)*100)}% more power, so ${esc(lose.hw)} is the better pick if heat or battery matter.`;
+  if(A.game!==B.game||A.res!==B.res)rec+=" Note: the runs use different games or resolutions, so treat the gap as indicative only.";
+  $("#cmpout").innerHTML=`<div class="scroll"><table><thead><tr><th>Metric</th><th class="n">${esc(A.hw)}</th><th class="n">${esc(B.hw)}</th><th class="n">A vs B</th></tr></thead><tbody>
+  ${row("Score","score",i)}${row("Average FPS","avg",i)}${row("1% low FPS","low",i)}${row("Power (W)","w",i,false)}${row("FPS per watt","eff",f)}${row("Smoothness","smooth",x=>(x*100).toFixed(0)+"%")}
+  <tr><th scope="row">Tier</th><td class="n"><span class="tier ${A.tier}">${A.tier}</span></td><td class="n"><span class="tier ${B.tier}">${B.tier}</span></td><td></td></tr></tbody></table></div>
+  <div class="note">${rec}</div>`;
+}
+function tgtOut(){
+  const need=CMP.hz*.8,a=all().filter(e=>e.low>=need).sort((x,y)=>y.eff-x.eff);
+  $("#tgt").innerHTML=a.length?`<p class="num">${a.length} runs hold ≥${need.toFixed(0)} FPS in the 1% lows, ranked by efficiency.</p><div class="scroll"><table><thead><tr><th>Hardware</th><th>Game</th><th class="n">1% low</th><th class="n">FPS/W</th></tr></thead><tbody>${a.map(e=>`<tr><td>${esc(e.hw)}</td><td>${esc(e.game)} · ${esc(e.res)}</td><td class="n">${e.low}</td><td class="n">${e.eff.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>`
+  :`<div class="empty"><h3>Nothing holds ${CMP.hz} Hz</h3><p>No logged run keeps 1% lows at ${need.toFixed(0)} FPS. Try a lower target.</p><button type="button" id="hz60">Set to 60 Hz</button></div>`;
+  const b=$("#hz60");if(b)b.onclick=()=>{CMP.hz=60;$("#hz").value="60";tgtOut()};
+}
+function bindCompare(){
+  if(!$("#ca"))return;
+  $("#ca").onchange=e=>{CMP.a=+e.target.value;cmpOut()};
+  $("#cb").onchange=e=>{CMP.b=+e.target.value;cmpOut()};
+  $("#hz").onchange=e=>{CMP.hz=+e.target.value;tgtOut()};
+  cmpOut();tgtOut();
+}
+
+/* submit */
+V.submit=()=>`<div class="kicker">Contribute</div><h1 style="font-size:2.6rem">Submit a run</h1>
+  <p>Log a result from your own machine. Use a repeatable in-game benchmark or a fixed route, and report the average of at least three passes.</p>
+  <form class="f" id="sf" novalidate>
+    <div class="full err" id="sum" role="alert"></div>
+    ${[["hw","Hardware (GPU / laptop)","text"],["game","Game","text"]].map(([k,l,t])=>`<label class="${k==="hw"?"full":""}">${l}<input id="f_${k}" type="${t}" ${k==="game"?'list="gl"':""} aria-describedby="e_${k}" required><span class="err" id="e_${k}"></span></label>`).join("")}
+    <datalist id="gl">${uniq("game").map(g=>`<option value="${esc(g)}">`).join("")}</datalist>
+    <label>Type<select id="f_type"><option>Desktop</option><option>Laptop</option></select></label>
+    <label>Resolution<select id="f_res"><option>1080p</option><option>1440p</option><option>4K</option></select></label>
+    <label>Preset<select id="f_preset"><option>Low</option><option>Medium</option><option selected>High</option><option>Ultra</option></select></label>
+    ${[["avg","Average FPS"],["low","1% low FPS"],["w","Power draw (W)"]].map(([k,l])=>`<label>${l}<input id="f_${k}" type="number" inputmode="decimal" min="1" step="any" aria-describedby="e_${k}" required><span class="err" id="e_${k}"></span></label>`).join("")}
+    <div class="full"><button type="submit" class="primary">Add to catalog</button> <button type="button" id="rd">Restore seed data</button></div>
+  </form>`;
+function bindSubmit(){
+  const f=$("#sf"),v=k=>$("#f_"+k).value.trim();
+  f.onsubmit=ev=>{
+    ev.preventDefault();
+    const err={};
+    if(v("hw").length<2)err.hw="Enter the hardware name (2+ characters).";
+    if(v("game").length<2)err.game="Enter the game title.";
+    const n=k=>parseFloat(v(k));
+    ["avg","low","w"].forEach(k=>{if(!(n(k)>0))err[k]="Enter a number above 0."});
+    if(!err.avg&&n("avg")>1000)err.avg="Average FPS above 1000 is not plausible.";
+    if(!err.w&&n("w")>1500)err.w="Power above 1500 W is not plausible.";
+    if(!err.avg&&!err.low&&n("low")>n("avg"))err.low="1% low cannot exceed the average.";
+    ["hw","game","avg","low","w"].forEach(k=>{$("#e_"+k).textContent=err[k]||"";$("#f_"+k).setAttribute("aria-invalid",err[k]?"true":"false")});
+    const keys=Object.keys(err);
+    $("#sum").textContent=keys.length?`Please fix ${keys.length} field${keys.length>1?"s":""} below.`:"";
+    if(keys.length){$("#f_"+keys[0]).focus();return}
+    const id=Math.max(0,...ENTRIES.map(e=>e.id))+1;
+    ENTRIES.push({id,game:v("game"),hw:v("hw"),type:v("type"),res:v("res"),preset:v("preset"),avg:n("avg"),low:n("low"),w:n("w"),src:"Community"});
+    Store.save(ENTRIES);CAT.newId=id;CAT.q="";CAT.game="";CAT.res="";CAT.type="";CAT.sort="score";CAT.dir=-1;
+    toast("Run added. It is now in the catalog.");location.hash="catalog";
+  };
+  $("#rd").onclick=()=>{Store.reset();ENTRIES=Store.load();CAT.newId=null;toast("Seed data restored.")};
+}
+
+/* methodology */
+V.method=()=>`<div class="kicker">About</div><h1 style="font-size:2.6rem">Methodology</h1>
+  <div class="two"><div>
+  <h2>The score</h2>
+  <p>Each run gets a weighted frame rate: 60% average FPS plus 40% 1% low FPS. Lows carry real weight because stutter is felt more than averages.</p>
+  <p class="num">score = min(100, (0.6·avg + 0.4·low) × resolution ÷ 1.2)</p>
+  <p>Resolution multipliers are 1.00 for 1080p, 1.25 for 1440p and 1.70 for 4K, rewarding hardware that holds frame rate at harder pixel counts. A weighted 120 FPS at 1080p scores 100.</p>
+  <h2>Tiers</h2>
+  <dl><dt>S</dt><dd>90–100</dd><dt>A</dt><dd>75–89</dd><dt>B</dt><dd>55–74</dd><dt>C</dt><dd>35–54</dd><dt>D</dt><dd>0–34</dd></dl>
+  </div><div>
+  <h2>Other derived figures</h2>
+  <p><strong>Efficiency</strong> is average FPS divided by reported power draw. <strong>Smoothness</strong> is 1% low divided by average, where higher means steadier frame delivery.</p>
+  <h2>Limitations</h2>
+  <div class="note">Seed entries are illustrative placeholders, not measured results. Do not use them for purchasing decisions.</div>
+  <p>Submitted runs are unverified and stored only in your browser. Scores cap at 100, so very fast hardware compresses at the top. Different scenes, driver versions and power limits are not normalised, and the score ignores image quality features such as upscaling and ray tracing. Power draw may mean board power or whole-system power depending on the submitter.</p>
+  <p>Planned: a server API to share runs between users, verified submissions and per-game weighting.</p>
+  </div></div>`;
+
+/* ===== router.js ===== */
+const TITLES={home:"Overview",catalog:"Catalog",compare:"Comparator",submit:"Submit",method:"Methodology"};
+function render(){
+  const r=(location.hash.slice(1)in V)?location.hash.slice(1):"home";
+  const m=$("#main");m.innerHTML=V[r]();
+  document.title=`${TITLES[r]} · RODOLF Benchmark Lab`;
+  document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.r===r)||a.removeAttribute("aria-current"));
+  document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.r===r)a.setAttribute("aria-current","page")});
+  if(r==="catalog")bindCatalog();if(r==="compare")bindCompare();if(r==="submit")bindSubmit();
+  $("#nav").classList.remove("open");$("#menu").setAttribute("aria-expanded","false");
+  if(!$("#drawer").hidden)$("#drawer").hidden=true;
+}
+let first=true;
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);$("#main").focus({preventScroll:true})});
+$("#menu").onclick=()=>{const o=$("#nav").classList.toggle("open");$("#menu").setAttribute("aria-expanded",String(o))};
+$("#theme").onclick=()=>{
+  const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+  r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("rodolf.theme",r.dataset.theme)}catch(e){}
+};
+try{const t=localStorage.getItem("rodolf.theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+render();
+</script>
+</body>
+</html>
